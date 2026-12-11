@@ -1,0 +1,18 @@
+# Usado quando as portas 80/443 já pertencem ao Caddy do projeto Tramitai.
+# O site não publica porta nenhuma: entra na rede Docker do Tramitai com o
+# apelido "santosesantiago-site", e o Caddy do Tramitai repassa o domínio para ele.
+#
+#   docker compose -f docker-compose.yml -f compose.tramitai.yml up -d --build
+services:
+  web:
+    ports: !reset []
+    networks:
+      default:
+      proxy:
+        aliases:
+          - santosesantiago-site
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-tramitai_default}

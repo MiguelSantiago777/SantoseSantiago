@@ -1,0 +1,9 @@
+# Use só se as portas 80/443 do servidor estiverem LIVRES:
+#   docker compose -f docker-compose.yml -f compose.standalone.yml up -d --build
+# e no .env: SITE_ADDRESS="santosesantiago.com, www.santosesantiago.com"
+services:
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

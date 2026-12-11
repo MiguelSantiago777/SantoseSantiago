@@ -1,0 +1,27 @@
+# Padrão: roda atrás do nginx (ou outro proxy) que já usa as portas 80/443.
+# O site fica acessível só para o próprio servidor em 127.0.0.1:${WEB_PORT}.
+services:
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    environment:
+      DOMAIN: ${DOMAIN:-santosesantiago.com}
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "8000"
+
+volumes:
+  caddy_data:
+  caddy_config:

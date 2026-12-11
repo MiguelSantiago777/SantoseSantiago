@@ -1,0 +1,41 @@
+# Modo padrão (servidor já tem nginx/outro proxy nas portas 80/443):
+#   SITE_ADDRESS=:80 -> o Caddy só serve HTTP dentro do container;
+#   o proxy do servidor cuida do HTTPS e repassa para 127.0.0.1:WEB_PORT.
+# Modo independente (portas 80/443 livres):
+#   SITE_ADDRESS="santosesantiago.com, www.santosesantiago.com"
+#   -> o próprio Caddy emite o HTTPS (ver compose.standalone.yml).
+
+{
+	servers {
+		# confia no X-Forwarded-For enviado pelo proxy do servidor (IPs privados)
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	@www host www.{$DOMAIN:santosesantiago.com}
+	redir @www https://{$DOMAIN:santosesantiago.com}{uri} permanent
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		@assets path *.js *.css *.woff2 *.svg *.jpg *.jpeg *.png *.webp *.ico
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
