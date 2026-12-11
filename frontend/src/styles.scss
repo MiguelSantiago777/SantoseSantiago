@@ -31,6 +31,9 @@
   --radius: 14px;
   --radius-lg: 22px;
 
+  /* movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   @media (max-width: 1080px) {
     --header-h: 4.6rem;
   }
@@ -212,10 +215,12 @@ p {
     transition:
       background 0.2s,
       color 0.2s,
-      border-color 0.2s;
+      border-color 0.2s,
+      transform 0.35s var(--ease-out);
   }
 
   &:hover::before {
+    transform: translateX(4px);
     background: var(--brand);
     border-color: var(--brand);
     color: var(--white);
@@ -266,10 +271,10 @@ p {
 
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(26px);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
   transition-delay: var(--delay, 0ms);
 }
 
@@ -278,13 +283,80 @@ p {
   transform: none;
 }
 
+/* fotos: abrem a moldura e assentam o zoom ao entrar na tela */
+.reveal app-portrait {
+  clip-path: inset(7% 7% 7% 7% round var(--radius-lg));
+  transition: clip-path 1.2s var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+  img {
+    scale: 1.12;
+    transition: scale 1.6s var(--ease-out);
+    transition-delay: var(--delay, 0ms);
+  }
+}
+.reveal.is-visible app-portrait {
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
+  img {
+    scale: 1;
+  }
+}
+
+/* botões: leve elevação no hover */
+.btn {
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -14px rgba(29, 33, 39, 0.55);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* troca de página suave (View Transitions) */
+::view-transition-old(root) {
+  animation: vt-out 0.25s ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.45s var(--ease-out) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
+  }
   .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
+  }
+  .reveal app-portrait {
+    clip-path: none;
+    img {
+      scale: 1;
+    }
   }
 }

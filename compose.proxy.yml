@@ -1,0 +1,15 @@
+# Publica o site no proxy de entrada do servidor (deploy/proxy), com HTTPS.
+# Ative no .env: COMPOSE_FILE=docker-compose.yml:compose.proxy.yml
+services:
+  web:
+    networks:
+      default:
+      proxy:
+    labels:
+      caddy: ${DOMAIN:-santosesantiago.com}, www.${DOMAIN:-santosesantiago.com}
+      caddy.reverse_proxy: "{{upstreams 80}}"
+
+networks:
+  proxy:
+    external: true
+    name: proxy

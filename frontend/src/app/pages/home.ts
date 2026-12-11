@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MAPS_LINK, PARTNERS, PRINCIPLES, SITE, whatsappLink } from '../data/site';
+import { AREAS, MAPS_LINK, PARTNERS, PRINCIPLES, SITE, whatsappLink } from '../data/site';
 import { AreaList } from '../shared/area-list';
+import { CountUp } from '../shared/count-up';
 import { CtaBand } from '../shared/cta-band';
 import { Icon } from '../shared/icon';
 import { Portrait } from '../shared/portrait';
@@ -10,7 +11,7 @@ import { Reveal } from '../shared/reveal';
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AreaList, CtaBand, Icon, Portrait, Reveal],
+  imports: [RouterLink, AreaList, CountUp, CtaBand, Icon, Portrait, Reveal],
   template: `
     <!-- ===== Capa ===== -->
     <section class="hero">
@@ -44,9 +45,9 @@ import { Reveal } from '../shared/reveal';
       <div class="container">
         <dl>
           <div appReveal><dt>{{ site.since }}</dt><dd>ano de fundação</dd></div>
-          <div appReveal="80"><dt>25 anos</dt><dd>de atuação contínua</dd></div>
-          <div appReveal="160"><dt>6 áreas</dt><dd>do Direito atendidas</dd></div>
-          <div appReveal="240"><dt>{{ site.cities.length }} cidades</dt><dd>da Baixada e do Rio</dd></div>
+          <div appReveal="80"><dt><span appCountUp="25">25</span> anos</dt><dd>de atuação contínua</dd></div>
+          <div appReveal="160"><dt><span [appCountUp]="areas.length">{{ areas.length }}</span> áreas</dt><dd>do Direito atendidas</dd></div>
+          <div appReveal="240"><dt><span [appCountUp]="site.cities.length">{{ site.cities.length }}</span> cidades</dt><dd>da Baixada e do Rio</dd></div>
         </dl>
       </div>
     </section>
@@ -200,6 +201,21 @@ import { Reveal } from '../shared/reveal';
     }
     .hero-photo {
       min-height: 26rem;
+      app-portrait {
+        animation: hero-photo 1.5s var(--ease-out) 0.15s both;
+      }
+      @keyframes hero-photo {
+        from {
+          clip-path: inset(10% 10% 10% 10% round var(--radius-lg));
+          opacity: 0;
+          scale: 1.04;
+        }
+        to {
+          clip-path: inset(0 0 0 0 round var(--radius-lg));
+          opacity: 1;
+          scale: 1;
+        }
+      }
       padding: 0 var(--gutter) 1.5rem;
       app-portrait {
         height: 100%;
@@ -344,6 +360,7 @@ import { Reveal } from '../shared/reveal';
 })
 export class Home {
   protected readonly site = SITE;
+  protected readonly areas = AREAS;
   protected readonly partners = PARTNERS;
   protected readonly principles = PRINCIPLES;
   protected readonly maps = MAPS_LINK;

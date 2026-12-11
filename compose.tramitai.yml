@@ -1,6 +1,5 @@
-# Opcional: para o domínio santosesantiago.com funcionar sem ":8080".
-# Coloca o site também na rede do Tramitai com o apelido "santosesantiago-site",
-# para o Caddy do Tramitai poder repassar o domínio para ele (ver README).
+# LEGADO: modo antigo, atrás do Caddy do Tramitai. Use compose.proxy.yml.
+# Pode apagar depois de migrar para o proxy de entrada (ver README).
 services:
   web:
     networks:

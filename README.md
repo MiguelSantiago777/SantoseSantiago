@@ -41,24 +41,15 @@ Para atualizar: `git pull && docker compose up -d --build`.
 Opcional — arquivo `.env` (copie de `.env.example`): trocar a porta (`WEB_PORT`) e receber o formulário
 por e-mail (`SMTP_*`). Sem ele, as mensagens do formulário aparecem em `docker compose logs api`.
 
-### Usar o domínio santosesantiago.com (sem :8080 e com HTTPS)
+### Usar o domínio santosesantiago.com (HTTPS)
 
-Navegadores sempre acessam um domínio pelas portas 80/443, que no servidor são do Caddy do Tramitai.
-Então é ele que precisa saber do domínio novo — uma vez só:
+Só um programa pode ocupar as portas 80/443 do servidor. Para nenhum projeto depender de outro,
+quem ocupa essas portas é um **proxy de entrada neutro** (`deploy/proxy`, pasta própria em `/root/proxy`).
+Cada projeto só entra na rede `proxy` e diz o próprio domínio; o certificado HTTPS sai sozinho.
 
-1. DNS: registros **A** de `santosesantiago.com` e `www` → IP do servidor.
-2. No `.env` do site, descomente `COMPOSE_FILE` e `PROXY_NETWORK` e rode `docker compose up -d`.
-3. Acrescente ao Caddyfile do Tramitai e recarregue:
+1. DNS: registro **A** de `santosesantiago.com` → IP do servidor e `www` (CNAME ou A) → mesmo IP.
+2. Proxy (uma vez por servidor): `cp -r deploy/proxy /root/proxy && cd /root/proxy && docker compose up -d`
+3. No `.env` do site: `COMPOSE_FILE=docker-compose.yml:compose.proxy.yml` e `docker compose up -d`.
 
-   ```bash
-   cat >> /root/tramitai/infra/caddy/Caddyfile <<'CADDY'
-
-   santosesantiago.com, www.santosesantiago.com {
-   	reverse_proxy santosesantiago-site:80
-   }
-   CADDY
-   docker exec tramitai-web-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
-   ```
-
-Outros cenários: servidor com nginx → `deploy/nginx-santosesantiago.conf`; portas 80/443 livres →
+Outros cenários: servidor com nginx → `deploy/nginx-santosesantiago.conf`; servidor só com este site →
 `compose.standalone.yml` (instruções dentro do arquivo).
