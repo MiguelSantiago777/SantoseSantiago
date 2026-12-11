@@ -205,6 +205,7 @@ import { SITE, whatsappLink } from '../data/site';
         height: 2.75rem;
         background: none;
         border: 1px solid var(--line-dark);
+        border-radius: var(--radius-sm);
         cursor: pointer;
         span {
           width: 18px;

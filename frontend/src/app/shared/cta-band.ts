@@ -26,11 +26,17 @@ import { SITE, whatsappLink } from '../data/site';
   `,
   styles: `
     section {
-      padding: clamp(3.5rem, 7vw, 5rem) 0;
-      background: var(--brand-tint);
-      border-top: 1px solid var(--line);
+      padding: 0 0 clamp(3.5rem, 7vw, 5rem);
     }
     .inner {
+      padding-top: clamp(2.5rem, 5vw, 3.5rem);
+      padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+      background: var(--brand-tint);
+      border-radius: var(--radius-lg);
+      max-width: calc(var(--container) - 2 * var(--gutter));
+      width: calc(100% - 2 * var(--gutter));
+      padding-left: clamp(1.5rem, 4vw, 3.5rem);
+      padding-right: clamp(1.5rem, 4vw, 3.5rem);
       display: grid;
       gap: 2rem;
       align-items: center;

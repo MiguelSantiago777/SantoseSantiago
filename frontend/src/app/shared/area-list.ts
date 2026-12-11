@@ -72,6 +72,7 @@ import { Reveal } from './reveal';
       height: 2.1rem;
       margin-top: 0.2rem;
       border: 1px solid var(--line-dark);
+      border-radius: 50%;
       color: var(--brand);
       transition:
         background 0.2s,

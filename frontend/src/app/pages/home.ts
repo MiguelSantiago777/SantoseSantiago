@@ -200,8 +200,12 @@ import { Reveal } from '../shared/reveal';
     }
     .hero-photo {
       min-height: 26rem;
+      padding: 0 var(--gutter) 1.5rem;
       app-portrait {
         height: 100%;
+      }
+      @media (min-width: 960px) {
+        padding: 1.75rem max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) 1.75rem 0;
       }
       @media (max-width: 959px) {
         height: 30rem;

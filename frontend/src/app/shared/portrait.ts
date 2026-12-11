@@ -16,6 +16,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host {
       display: block;
       overflow: hidden;
+      border-radius: var(--radius-lg);
+      isolation: isolate;
       background: var(--stone-2);
     }
     img {

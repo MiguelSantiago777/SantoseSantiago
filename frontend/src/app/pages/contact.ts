@@ -180,6 +180,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
       padding: clamp(1.75rem, 4vw, 3rem);
       background: var(--stone);
       border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
     }
     form {
       display: grid;
@@ -218,7 +219,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
       color: var(--ink);
       background: var(--white);
       border: 1px solid var(--line-dark);
-      border-radius: 0;
+      border-radius: var(--radius-sm);
       padding: 0.8rem 0.9rem;
       transition: border-color 0.2s, box-shadow 0.2s;
       &:focus {

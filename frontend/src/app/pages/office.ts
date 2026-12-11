@@ -130,6 +130,7 @@ import { Reveal } from '../shared/reveal';
       li {
         padding: 1.75rem;
         border: 1px solid var(--line);
+        border-radius: var(--radius);
       }
       .step {
         font-size: 0.78rem;

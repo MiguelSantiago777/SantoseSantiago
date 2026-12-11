@@ -104,6 +104,7 @@ import { Reveal } from '../shared/reveal';
       padding: 2rem;
       background: var(--stone);
       border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
       display: grid;
       gap: 0.75rem;
       h3 {
