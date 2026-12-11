@@ -26,51 +26,39 @@ npm start          # http://localhost:4200
 
 No Windows, se o build reclamar de `dart.exe ENOENT`, rode com `NG_BUILD_SASS_EMBEDDED=0` (caminho de pasta longo demais).
 
-## Publicar no servidor Linux (junto com o Tramitai)
+## Publicar no servidor
 
-No servidor, as portas 80/443 pertencem ao container `tramitai-web-1` (Caddy).
-O site entra na rede Docker do Tramitai e o Caddy dele repassa o domínio — sem abrir portas novas.
+```bash
+git clone https://github.com/MiguelSantiago777/SantoseSantiago.git santosesantiago
+cd santosesantiago
+docker compose up -d --build
+```
 
-1. **DNS**: registros **A** de `santosesantiago.com` e `www.santosesantiago.com` → IP do servidor.
-
-2. **Descobrir a rede e o Caddyfile do Tramitai**:
-
-   ```bash
-   docker inspect tramitai-web-1 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{println}}{{end}}'
-   docker inspect tramitai-web-1 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'
-   ```
-
-3. **Subir o site**:
-
-   ```bash
-   git clone <repo> santosesantiago && cd santosesantiago
-   cp .env.example .env
-   # no .env: descomente COMPOSE_FILE e PROXY_NETWORK (use o nome da rede do passo 2)
-   #          e preencha SMTP_* para receber o formulário por e-mail
-   docker compose up -d --build
-   ```
-
-4. **Ensinar o Caddy do Tramitai** — acrescente ao final do Caddyfile dele:
-
-   ```
-   santosesantiago.com, www.santosesantiago.com {
-   	reverse_proxy santosesantiago-site:80
-   }
-   ```
-
-   e recarregue sem derrubar o Tramitai:
-
-   ```bash
-   docker exec tramitai-web-1 caddy validate --config /etc/caddy/Caddyfile
-   docker exec tramitai-web-1 caddy reload --config /etc/caddy/Caddyfile
-   ```
-
-   O Caddy do Tramitai emite o HTTPS do novo domínio sozinho.
+Pronto: o site responde em **http://IP-DO-SERVIDOR:8080**. Se o firewall estiver ativo: `ufw allow 8080/tcp`.
 
 Para atualizar: `git pull && docker compose up -d --build`.
 
-### Outros cenários
+Opcional — arquivo `.env` (copie de `.env.example`): trocar a porta (`WEB_PORT`) e receber o formulário
+por e-mail (`SMTP_*`). Sem ele, as mensagens do formulário aparecem em `docker compose logs api`.
 
-- **nginx no servidor**: use o `docker-compose.yml` puro (site em `127.0.0.1:8080`) e o arquivo `deploy/nginx-santosesantiago.conf` + `certbot --nginx`.
-- **Portas 80/443 livres**: `SITE_ADDRESS="santosesantiago.com, www.santosesantiago.com"` no `.env` e
-  `docker compose -f docker-compose.yml -f compose.standalone.yml up -d --build`.
+### Usar o domínio santosesantiago.com (sem :8080 e com HTTPS)
+
+Navegadores sempre acessam um domínio pelas portas 80/443, que no servidor são do Caddy do Tramitai.
+Então é ele que precisa saber do domínio novo — uma vez só:
+
+1. DNS: registros **A** de `santosesantiago.com` e `www` → IP do servidor.
+2. No `.env` do site, descomente `COMPOSE_FILE` e `PROXY_NETWORK` e rode `docker compose up -d`.
+3. Acrescente ao Caddyfile do Tramitai e recarregue:
+
+   ```bash
+   cat >> /root/tramitai/infra/caddy/Caddyfile <<'CADDY'
+
+   santosesantiago.com, www.santosesantiago.com {
+   	reverse_proxy santosesantiago-site:80
+   }
+   CADDY
+   docker exec tramitai-web-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+   ```
+
+Outros cenários: servidor com nginx → `deploy/nginx-santosesantiago.conf`; portas 80/443 livres →
+`compose.standalone.yml` (instruções dentro do arquivo).
