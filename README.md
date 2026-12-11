@@ -48,7 +48,7 @@ quem ocupa essas portas é um **proxy de entrada neutro** (`deploy/proxy`, pasta
 Cada projeto só entra na rede `proxy` e diz o próprio domínio; o certificado HTTPS sai sozinho.
 
 1. DNS: registro **A** de `santosesantiago.com` → IP do servidor e `www` (CNAME ou A) → mesmo IP.
-2. Proxy (uma vez por servidor): `cp -r deploy/proxy /root/proxy && cd /root/proxy && docker compose up -d`
+2. Proxy (uma vez por servidor): `docker network create proxy && cp -r deploy/proxy /root/proxy && cd /root/proxy && docker compose up -d`
 3. No `.env` do site: `COMPOSE_FILE=docker-compose.yml:compose.proxy.yml` e `docker compose up -d`.
 
 Outros cenários: servidor com nginx → `deploy/nginx-santosesantiago.conf`; servidor só com este site →

@@ -2,7 +2,9 @@
 # Não pertence a nenhum projeto. Cada site entra na rede "proxy" e declara
 # o próprio domínio com labels; o HTTPS (Let's Encrypt) é automático.
 #
-# Instalação (uma vez):  cp -r deploy/proxy /root/proxy && cd /root/proxy && docker compose up -d
+# Instalação (uma vez):
+#   docker network create proxy
+#   cp -r deploy/proxy /root/proxy && cd /root/proxy && docker compose up -d
 services:
   caddy:
     image: lucaslorentz/caddy-docker-proxy:2.13-alpine
@@ -21,6 +23,7 @@ services:
 
 networks:
   proxy:
+    external: true
     name: proxy
 
 volumes:
